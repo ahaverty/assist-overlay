@@ -62,6 +62,7 @@ import kotlin.math.sign
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Edit
@@ -379,6 +380,7 @@ fun AssistPanel(
                     onToggleMicOnOpen = convo::toggleMicOnOpen,
                     onToggleFollowUps = convo::toggleFollowUps,
                     onHistory = { convo.showHistory(!state.showHistory) },
+                    onOpenUrl = onOpenUrl,
                 )
                 if (state.showHistory) {
                     val chats by convo.history.collectAsState()
@@ -408,7 +410,14 @@ private fun Header(
     onToggleMicOnOpen: () -> Unit,
     onToggleFollowUps: () -> Unit,
     onHistory: () -> Unit,
+    onOpenUrl: (String) -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Meal Log (ahaverty/meal-log), if installed: one tap moves from voice to its meal planner, with the
+    // last thing said filled in (not sent) so nothing has to be repeated.
+    val mealLog = remember {
+        runCatching { context.packageManager.getPackageInfo("studio.alans.meallog", 0); true }.getOrDefault(false)
+    }
     Row(modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             // The title opens the less used options (recent chats, Claude, spoken replies) so the header stays clear.
@@ -471,6 +480,10 @@ private fun Header(
                 Text(status ?: "", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
+        if (mealLog && !state.showHistory) IconButton(onClick = {
+            val said = state.messages.lastOrNull { it.fromUser }?.text?.take(500)
+            onOpenUrl("meallog://plan" + (said?.let { "?text=" + android.net.Uri.encode(it) } ?: ""))
+        }) { Icon(Icons.Filled.Restaurant, contentDescription = "Plan a meal in Meal Log") }
         if (state.showHistory) IconButton(onClick = onHistory) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the chat")
         }

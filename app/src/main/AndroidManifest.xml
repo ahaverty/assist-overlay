@@ -20,6 +20,8 @@
 
     <queries>
         <package android:name="com.anthropic.claude" />
+        <!-- Meal Log, for the header button that opens its meal planner. -->
+        <package android:name="studio.alans.meallog" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
